@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caratteristiche derrate – Allegato II Capitolato 2025</title>
+<style>
+:root{
+  --bg:#f6f7f4;--card:#ffffff;--ink:#1d2a24;--mut:#5d6b64;--line:#dfe4de;
+  --acc:#1f6b4a;--acc-soft:#e3f1ea;--warn:#a42a2a;--warn-soft:#fbe9e7;--q:#8a5a00;--q-soft:#fff3d6;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141a17;--card:#1c2420;--ink:#e8eee9;--mut:#9aa8a0;--line:#2c3732;
+  --acc:#6fcf9f;--acc-soft:#1d3a2c;--warn:#ff9d92;--warn-soft:#3a1f1c;--q:#f2c76b;--q-soft:#3a2f14;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:1.45rem;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px;font-size:.92rem}
+.search{display:flex;gap:8px}
+.search input{flex:1;min-width:0;font:inherit;padding:14px 16px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
+.search input:focus{outline:none;border-color:var(--acc)}
+.search button{font:inherit;font-weight:600;padding:0 22px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}
+@media (prefers-color-scheme:dark){.search button{color:#0d1a13}}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{font:inherit;font-size:.88rem;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px;margin-top:16px}
+.card h2{font-size:1.2rem;margin:0}
+.cat{display:inline-block;font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin-bottom:4px}
+.sum{margin:10px 0 4px;padding:10px 14px;background:var(--acc-soft);border-radius:10px;font-weight:600;color:var(--acc)}
+h3{font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:16px 0 4px}
+ul{margin:4px 0 0;padding-left:20px}
+li{margin:3px 0}
+.div{background:var(--warn-soft);border-radius:10px;padding:8px 14px;margin-top:14px}
+.div h3{color:var(--warn);margin-top:4px}
+.div li::marker{color:var(--warn)}
+.quota{background:var(--q-soft);border-radius:10px;padding:8px 14px;margin-top:14px}
+.quota h3{color:var(--q);margin-top:4px}
+.months{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px}
+@media (min-width:640px){.months{grid-template-columns:repeat(12,1fr)}}
+.m{text-align:center;font-size:.78rem;padding:5px 0;border-radius:6px;border:1px solid var(--line);color:var(--mut)}
+.m.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+@media (prefers-color-scheme:dark){.m.on{color:#0d1a13}}
+.m.now{outline:2px solid var(--ink);outline-offset:1px}
+.note{font-size:.85rem;color:var(--mut);margin-top:8px}
+.pg{font-size:.8rem;color:var(--mut);margin-top:12px;border-top:1px solid var(--line);padding-top:8px}
+.empty{margin-top:24px;color:var(--mut)}
+.cats h3{margin-top:22px}
+footer{margin-top:36px;font-size:.8rem;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Caratteristiche delle derrate</h1>
+  <p class="sub">Scrivi un alimento e premi Cerca: l'app mostra i requisiti dell'Allegato II al Capitolato Tecnico (edizione 2025).</p>
+
+  <form class="search" id="f" autocomplete="off">
+    <input id="q" type="search" list="dl" placeholder="Es. merluzzo, mele, mozzarella, pasta, uova…" aria-label="Alimento" autofocus>
+    <button type="submit">Cerca</button>
+  </form>
+  <datalist id="dl"></datalist>
+  <div class="chips" id="chips"></div>
+
+  <div id="out"></div>
+
+  <footer>
+    Fonte: Allegato II al Capitolato Tecnico – Caratteristiche merceologiche delle derrate alimentari. Strumento di consultazione rapida: non sostituisce il testo ufficiale. Le percentuali qualificanti sono i minimi del capitolato e si verificano su base trimestrale per ciascun EDRC; l'offerta tecnica può dichiararne di superiori, che diventano vincolanti.
+  </footer>
+</div>
+
+<script>
+const MESI=["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"];
+const MESI_ESTESI=["gennaio","febbraio","marzo","aprile","maggio","giugno","luglio","agosto","settembre","ottobre","novembre","dicembre"];
+
+/* ---------- Calendario di stagionalità (Allegato II, pagg. 16-17) ---------- */
+const CAL=[
+ ["Arance, Kiwi, Mandarini, Mele, Pere, Pompelmi, Mandarancio","Carote, Broccoli, Cavolfiori, Cavoli nero e cappuccio, Cavolo verza, Cicoria, Finocchi, Patate, Radicchio, Cime di rapa (broccoletti), Zucche, Funghi, Indivia, Scarola, Sedano, Cardi, Topinambur"],
+ ["Arance, Kiwi, Mandarini, Mele, Pere, Pompelmi, Mandarancio","Carote, Broccoli, Cavolfiori, Cavoli nero e cappuccio, Cavolo verza, Cicoria, Cicoria catalogna (puntarelle), Cime di rapa (broccoletti), Finocchi, Indivia, Patate, Radicchio, Rape, Sedano, Zucche, Cipolle, Olive grandi da mensa, Spinaci, Cardi, Scarola"],
+ ["Arance, Fragole, Kiwi, Mele, Pere, Pompelmi","Asparagi, Agretti, Carciofi, Carote, Broccoli, Cavolfiori, Cavoli nero cappuccio e verza, Cipollotti, Cipolle, Crescione, Cicoria, Finocchi, Insalata (lattuga), Indivia, Patate novelle, Radicchio, Sedano, Spinaci, Cicoria catalogna (puntarelle), Fagiolini, Ravanelli, Rucola, Scarola, Cime di rapa (broccoletti)"],
+ ["Arance, Fragole, Kiwi, Mele, Pere","Asparagi, Agretti, Broccoli, Cavolfiori, Carciofi, Cavoli cappuccio e verza, Cipolle, Cipollotti, Crescione, Cicoria, Cipolline, Finocchi, Insalata (lattuga), Indivia, Radicchio, Sedano, Spinaci, Cicoria catalogna (puntarelle), Fagiolini, Ravanelli, Rucola, Lattuga batavia, Lollo, Olive grandi da mensa, Piselli, Patate novelle, Tarassaco, Scarola"],
+ ["Ciliegie, Fragole, Lamponi, Nespole","Asparagi, Agretti, Biete, Broccoli, Carciofi, Cavolfiori, Cavolo romanesco, Cicoria, Cicoria catalogna (puntarelle), Crescione, Cipolle, Cipollotti, Fagiolini, Fave, Finocchi, Insalata, Melanzane, Piselli, Ravanelli, Patate novelle, Olive grandi da mensa, Indivia, Lattuga e lattuga batavia, Lattuga romana, Lollo, Tarassaco, Ortica, Borragine, Rucola, Scarola"],
+ ["Albicocche, Ciliegie, Anguria, Fragole, Lamponi, Mirtilli, Meloni, Nespole, Pesche, Susine, Prugne","Agretti, Asparagi, Biete, Borragine, Broccoli, Carciofi, Cetrioli, Cavolo romanesco, Fiori di zucca, Cicoria, Cipolle, Crescione, Fagioli, Fagiolini, Fave, Finocchi, Insalata, Piselli, Pomodori, Ravanelli, Rucola, Scarola, Olive grandi da mensa, Ortica, Indivia, Lattuga e lattuga batavia, Lattuga romana, Zucchine, Melanzane, Lollo, Taccole, Peperoni, Tarassaco"],
+ ["Albicocche, Ciliegie, Anguria, Fichi, Fragole, Lamponi, More, Corbezzoli, Meloni, Mirtilli, Pesche, Susine, Prugne, Pere","Biete, Cetrioli, Cavolfiore, Cavolo romanesco, Fiori di zucca, Cicoria, Cipolle, Crescione, Fagioli, Fagiolini, Insalata, Pomodori, Ravanelli, Olive grandi da mensa, Indivia, Lattuga romana e lattuga batavia, Zucchine, Melanzane, Mais, Porri, Zucca, Taccole, Lollo, Peperoni, Scarola, Tarassaco"],
+ ["Albicocche, Angurie, Corbezzoli, Fichi, Fragole, Lamponi, More, Mele, Mirtilli, Meloni, Pere, Pesche, Prugne, Susine, Uva","Biete, Cetrioli, Cavolo romanesco, Fiori di zucca, Cipolle, Fagioli, Fagiolini, Finocchi, Insalata, Pomodori, Ravanelli, Sedano, Spinaci, Olive grandi da mensa, Indivia, Lattuga romana e lattuga batavia, Zucchine, Melanzane, Mais, Porri, Zucca, Taccole, Lenticchie, Lollo, Peperoni, Scarola, Rucola, Tarassaco"],
+ ["Angurie, Corbezzoli, Lamponi, Mele, More, Meloni, Mirtilli, Pere, Pesche, Prugne, Susine, Uva, Melograno","Biete, Carote, Broccoli, Cavoli cappuccio romanesco e verza, Cavolfiore, Cetrioli, Cicoria catalogna (puntarelle), Cipolle, Fagioli, Fagiolini, Fiori di zucca, Funghi, Insalate, Melanzane, Indivia, Lattuga romana e lattuga batavia, Peperoni, Pomodori, Porri, Sedano, Spinaci, Zucche, Zucchine, Scarola, Lollo, Mais, Olive grandi da mensa, Finocchi, Tarassaco, Topinambur"],
+ ["Bergamotto, Cachi, Kiwi, Mele, Melograno, Pere, Uva","Biete, Carote, Broccoli, Cavolfiore, Cavoli cappuccio romanesco e verza, Cipolle, Fagioli, Fagiolini, Finocchi, Funghi, Insalate, Melanzane, Indivia, Lattuga romana e lattuga batavia, Patate, Porri, Peperoni, Radicchio, Rape, Scarola, Sedano, Spinaci, Zucche, Cicoria catalogna (puntarelle), Olive grandi da mensa, Lollo, Mais, Topinambur, Tarassaco"],
+ ["Arance, Cachi, Kiwi, Mandarini, Mele, Melograno","Bieta, Carote, Broccoli, Cavolfiore, Cavoli nero cappuccio e verza, Cavoli romaneschi, Cime di rapa (broccoletti), Cicoria catalogna (puntarelle), Cipolla, Finocchi, Lollo, Indivia, Funghi, Patate, Radicchio, Sedano, Zucche, Olive grandi da mensa, Porri, Scarola, Lattuga batavia, Cardi, Topinambur"],
+ ["Arance, Mandarini, Mele, Pompelmi","Carote, Broccoli, Cardi, Cavolfiore, Cavoli cappuccio e verza, Cavoli romaneschi, Cime di rapa (broccoletti), Cicoria catalogna (puntarelle), Cipolla, Finocchi, Indivia, Funghi, Patate, Radicchio, Sedano, Zucche, Olive grandi da mensa, Scarola, Topinambur"]
+];
+
+/* ---------- Utilità di normalizzazione e ricerca ---------- */
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();}
+function stem(w){if(/^pesc(a|he)$/.test(w))return "pescafrutto";const s=w.replace(/[aeiou]+$/,"");return s.length>=3?s:w;}
+function wmatch(a,b){return a===b||(stem(a)===stem(b)&&stem(a).length>=3);}
+function wordsOf(s){return norm(s).split(" ").filter(Boolean);}
+
+const CALW=CAL.map(m=>m.map(list=>list.split(",").map(x=>wordsOf(x.replace(/\(.*?\)/g,"")).filter(w=>w.length>=3))));
+function seasonOf(key){
+  const qw=wordsOf(key).filter(w=>w.length>=3);
+  if(!qw.length) return null;
+  const res=[];
+  for(let m=0;m<12;m++){
+    let on=false;
+    for(const list of CALW[m]) for(const item of list){
+      if(qw.every(q=>item.some(w=>wmatch(q,w)))) on=true;
+    }
+    res.push(on);
+  }
+  return res.some(Boolean)?res:null;
+}
+
+/* ---------- Blocchi comuni ---------- */
+const COMUNI={
+ittici:{
+ r:[
+  "Origine FAO 37 o FAO 27 (obbligatoria).",
+  "Taglia minima conforme al Reg. CE 1967/2006 (All. 3).",
+  "Specie escluse se classificate IUCN «in pericolo critico», «in pericolo», «vulnerabili» o «quasi minacciate».",
+  "Etichetta o documento commerciale con: denominazione commerciale e scientifica, metodo di produzione (pescato/allevato), zona di cattura o allevamento.",
+  "Se è somministrato pesce d'allevamento: almeno 1 volta l'anno pesce biologico, certificato SQNZ o da «allevamento in valle».",
+  "Limiti: TMA ≤ 1 mg/100 g di parte edibile; azoto basico volatile ≤ 30 mg/100 g; istamina secondo Reg. UE 1019/2013 (media ≤ 100 mg/kg su 9 campioni, max 2 campioni tra 100 e 200 mg/kg, nessuno > 200); metalli pesanti entro Reg. UE 2023/915.",
+  "Assenza di pinne, pelle e residui membranosi; tollerata al massimo 1 spina per pesce, < 5 mm e molle.",
+  "Non utilizzabile se dopo lo scongelamento/cottura presenta: corpi estranei, odore di ammoniaca, colorazione giallastra, odore/sapore sgradevole, bruciature da freddo, muffe, cristalli da ricongelamento."
+ ],
+ v:["Vietati prodotti ittici ricomposti, prefritti, preimpanati o con lavorazioni analoghe fatte da imprese diverse dall'aggiudicatario (ammessi solo se lavorati dalla Ditta nei centri cottura)."],
+ q:["Pesce d'allevamento: almeno 1 volta l'anno bio / SQNZ / allevamento in valle."],
+ p:"pagg. 10 e 18"
+},
+carni:{
+ r:[
+  "Residui di farmaci e additivi nei mangimi entro i limiti di legge; vietate sostanze ormonali, tireostatiche e beta-agonisti.",
+  "Antibiotici come promotori di crescita vietati; uso terapeutico non ammesso negli ultimi 4 mesi di vita.",
+  "Esclusi prodotti dalle aree del Decreto Terra dei Fuochi."
+ ],
+ v:["Vietata carne ricomposta, prefritta, preimpanata o con lavorazioni analoghe fatte da imprese diverse dall'aggiudicatario."],
+ p:"pagg. 9, 11 e 19-20"
+},
+frutta:{
+ r:[
+  "Di stagione secondo il calendario (prodotti di pieno campo); fuori stagione ammessa solo a maggio.",
+  "Ortofrutta mai di quinta gamma.",
+  "Provenienza nazionale, salvo diversa previsione dei menu.",
+  "Tracciabile lungo la filiera; escluse le aree del Decreto Terra dei Fuochi.",
+  "Selezione accurata, senza difetti visibili, sana, turgida (non bagnata artificialmente), con maturità fisiologica adatta al consumo entro 2-3 giorni."
+ ],
+ q:["Ortofrutta, legumi, cereali (esclusi pasta, riso, pane): almeno 20% bio, più un ulteriore 10% SQNPI o equivalente (su peso, trimestrale, per EDRC)."],
+ p:"pagg. 9 e 14-17"
+}
+};
+
+/* ---------- Schede alimento ---------- */
+const QORTO="Ortofrutta, legumi, cereali (esclusi pasta, riso, pane): almeno 20% bio, più un ulteriore 10% SQNPI o equivalente (su peso, trimestrale, per EDRC).";
+const QBOV="Carne bovina e avicola: almeno 20% bio. Bovina: ulteriore 10% da SQNPI o equivalenti, sistemi qualità regionali, etichetta MiPAAF (benessere animale + senza antibiotici) oppure DOP/IGP/«di montagna».";
+const QAVI="Carne bovina e avicola: almeno 20% bio. Avicola: tutta la restante parte con etichettatura facoltativa DM 29/07/2004 (almeno «senza antibiotici» e «rurale in libertà» o «rurale all'aperto»).";
+const QSALF="Salumi e formaggi: almeno 30% da produzione biologica oppure DOP / IGP / «di montagna».";
+
+const D=[
+/* ===== PRODOTTI ITTICI ===== */
+{t:"Merluzzo",k:["merluzzo","merluzzo carbonaro","carbonaro"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Fresco o surgelato · zona FAO 27 o FAO 37",
+ r:["Nel documento compare il «merluzzo carbonaro» tra i pesci utilizzabili, sia fresco sia surgelato: non è imposto il solo surgelato.","Se surgelato: perfetto stato di conservazione e caratteristiche organolettiche e di aspetto paragonabili al fresco."],p:"pagg. 10 e 18"},
+{t:"Baccalà e stoccafisso (filetti)",k:["baccala","stoccafisso","baccala filetti"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Filetti freschi o surgelati · FAO 27 o 37 · senza additivi",
+ r:["Salagione uniforme, cute ben aderente ai tessuti, tessuti sodi di colore biancastro e odore caratteristico.","Senza additivi e conservanti; assenza di viscosità superficiale, putrefazione, ammuffimento o irrancidimento."],p:"pagg. 10 e 18"},
+{t:"Filetti di pesce (platessa, sogliola, salmone, trota, halibut)",k:["filetti","filetto di pesce","platessa","sogliola","salmone","trota","halibut","trota salmonata","iridea"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Filetti freschi o surgelati, diliscati · FAO 27 o 37",
+ r:["Anche surgelati (individualmente o interfogliati) in confezione originale.","Perfettamente diliscati, privi di residui di pelle e di grumi di sangue.","Trota, corregone o iridea: BIO, oppure altre specie di acqua dolce autoctone pescate nell'UE."],
+ v:["Non ammessi verdesca e pangasio."],p:"pagg. 10 e 18"},
+{t:"Pesci di mare (orata, spigola, dentice e altri)",k:["orata","spigola","dentice","occhiata","marmora","triglia","gallinella","pagello fragolino","fragolino","scorfano rosso","scorfano","cefalo","sigano","sugaro","palamita","pesce serra","cicerello","pesce"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Fresco o surgelato · FAO 27 o 37",
+ r:["Specie elencate: dentice, orata, occhiata, spigola, marmora, triglia di scoglio o di fondo, gallinella, pagello fragolino, scorfano rosso, cefalo, sigano, sugaro, palamita, merluzzo carbonaro, pesce serra, cicerello."],p:"pagg. 10 e 18"},
+{t:"Pesce azzurro (sarda, sardina, alice)",k:["pesce azzurro","sarda","sardina","sardine","alice","alici","acciuga","acciughe"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Fresco o surgelato · FAO 27 o 37",r:[],p:"pagg. 10 e 18"},
+{t:"Tranci surgelati di tonno e salmone",k:["tonno","tranci","trancio","tonno alalunga","salmone"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Surgelati, in confezione originale · FAO 27 o 37",
+ r:["Tonno alalunga o altro tonno non proveniente da specie IUCN «in pericolo», «in pericolo critico», «vulnerabile» o «quasi minacciato»."],p:"pagg. 10 e 18"},
+{t:"Cefalopodi (seppie, calamari, polpo, totani)",k:["cefalopodi","seppia","seppie","seppiette","calamari","calamaro","moscardini","polpo","totani","totano"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Freschi o surgelati · FAO 27 o 37",r:["Specie ammesse: seppie, seppiette, calamari, moscardini, polpo, totani."],p:"pagg. 10 e 18"},
+{t:"Molluschi bivalvi (cozze, vongole, lupini)",k:["cozze","cozza","vongole","vongola","lupini","molluschi","bivalvi"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Freschi o surgelati · FAO 27 o 37",r:[],p:"pagg. 10 e 18"},
+{t:"Crostacei sgusciati (gamberi, scampi)",k:["gamberi","gambero","gamberetti","code di gamberi","scampi","crostacei"],c:"Prodotti ittici",cm:"ittici",
+ sum:"Sgusciati, freschi o surgelati · FAO 27 o 37",r:[],p:"pagg. 10 e 18"},
+{t:"Limanda",k:["limanda"],c:"Prodotti ittici",cm:"ittici",sum:"Fresca o surgelata · FAO 27 o 37",r:[],p:"pag. 18"},
+{t:"Tonno in scatola",k:["tonno in scatola","tonno scatola","scatoletta","pesce conservato","tonno"],c:"Prodotti ittici",
+ sum:"Al naturale o all'olio d'oliva · origine FAO 27 o 37 · mai da specie IUCN a rischio",
+ r:["Colore chiaro-rosato, trancio intero, fibre non stoppose, giusta salatura, ottimo stato di conservazione.","Recipiente integro: senza bombaggi, ammaccature, ruggine o discontinuità della banda stagnata/alluminata.","All'apertura il prodotto è totalmente immerso nell'olio d'oliva, senza odori sgradevoli, annerimenti o schiumosità.","Presunti conformi i prodotti FAO 27/37 con certificazione di pesca sostenibile (MSC, Friend of the Sea o equivalenti); sono ammessi anche quelli non certificati.","Se non disponibile FAO 27/37: ammesso tonno pinna gialla prodotto in Italia, in olio d'oliva."],
+ v:["Escluso il tonno di specie IUCN «in pericolo», «in pericolo critico», «vulnerabile» o «quasi minacciato»."],p:"pagg. 18-19"},
+
+/* ===== CARNI ===== */
+{t:"Carne bovina",k:["bovino","bovina","manzo","vitellone","vitello","carne bovina","bistecca","cotoletta","spezzatino","arrosto","fesa","girello","noce"],c:"Carni",cm:"carni",
+ sum:"Nazionale o UE · conformazione almeno U · ingrassamento classe 2 · frollatura ≥ 12 gg",
+ r:["Carcasse con classe di conformazione almeno «U»; classe di ingrassamento 2.","Vitellone (non castrato, età ≤ 2 anni) e manzo (giovenche che non hanno figliato), di massima alternati.","Frollatura minima 12 giorni; shelf life residua 21 giorni (pezzature minime da 1 kg).","Allevamenti, macelli e stabilimenti nazionali o comunitari; fresche-refrigerate o surgelate (allo scongelamento come il fresco).","Colore roseo-rosso brillante, grana fine, grasso bianco e ben marezzato, nessun odore atipico.","Tagli preferenziali: fesa, sottofesa, noce (bistecche/cotolette); polpa di spalla; noce, muscoli di spalla, girello (spezzatino/arrosto); spalla per macinato; biancostato, reale, punta di petto (ragù); lombata, scamone, sottospalla, campanello, muscolo posteriore, filetto."],
+ v:["Non ammesse frattaglie, carni di toro e di vacca (giovenca che ha già partorito)."],q:[QBOV],p:"pagg. 9 e 19-20"},
+{t:"Macinato di carne",k:["macinato","carne macinata","hamburger","polpette","ragu","ragù"],c:"Carni",cm:"carni",
+ sum:"Rosso bruno · grasso omogeneo · senza additivi",
+ r:["Colore rosso bruno con distribuzione omogenea del grasso.","Assenza di schegge ossee e di parti legamentose e tendinee; privo di additivi aggiunti.","Spalla da destinare a macinato per hamburger/polpette; biancostato, reale, punta di petto per ragù."],q:[QBOV],p:"pagg. 19-20"},
+{t:"Pollo e tacchino (carni avicole)",k:["pollo","tacchino","carni avicole","pollame","petto di pollo","coscia","cosce","coscetta","fesa di tacchino","busto"],c:"Carni",cm:"carni",
+ sum:"Solo allevamenti nazionali · classe A · tagli: petto, cosce, coscetta, fesa",
+ r:["Provenienza esclusivamente da allevamenti nazionali; fresche-refrigerate o surgelate.","Nessun trattamento di conservazione oltre refrigerazione/surgelazione (no acqua ossigenata, coloranti, antibiotici, conservanti).","Classe A; pelle sottile, giallo chiaro, omogenea, pulita ed elastica; carni dissanguate, sode e ben aderenti all'osso.","Pollo a busto refrigerato: macellazione non oltre 3 giorni prima, privo di collo, testa, zampe, completamente eviscerato."],
+ q:[QAVI],p:"pagg. 9 e 20"},
+{t:"Carne suina",k:["suino","suina","maiale","lombo","costine","spalla","arista","salsiccia","carne suina"],c:"Carni",cm:"carni",
+ sum:"Nazionale o UE · suino leggero/magrone · conformazione almeno U · shelf life residua 21 gg",
+ r:["Carcasse con classe di conformazione almeno «U», categoria di peso L (suini leggeri e magroni).","Tagli richiesti: lombo, costine, spalla, arista, salsiccia.","Colore roseo, aspetto vellutato, grana fine, consistenza pastosa, venatura scarsa; nessun odore anomalo.","Shelf life residua 21 giorni (pezzature minime da 1 kg)."],
+ q:["Carne suina: almeno 25% da zootecnia biologica o con certificazione volontaria di prodotto relativa a «benessere animale in allevamento, trasporto e macellazione» e «allevamento senza antibiotici» (garantito almeno negli ultimi 4 mesi di vita). Nota: i CAM prevedono solo il 5%."],p:"pagg. 9 e 20"},
+{t:"Salumi e prosciutti",k:["salumi","salume","prosciutto","prosciutto crudo","prosciutto cotto","salame","salami","coppa","pancetta","insaccati","mortadella","speck","bresaola"],c:"Salumi",cm:null,
+ sum:"Senza polifosfati e senza glutammato (E621)",
+ r:["Prosciutti crudi stagionati e altri salati-stagionati (coppa, spalla, pancetta) e prosciutti cotti: senza polifosfati, glutammato monosodico, proteine di soia o latte; da cosce intere.","Prosciutto crudo disossato: stagionatura minima 18 mesi; grassi max 10% ± 3%; assenza di grasso eccessivo, rancidità e giallo.","Salami macinati stagionati: stagionatura minima 2 mesi; grassi 40% ± 3%; proteine minime 20% ± 3%; produzione nazionale da suini allevati in ambito nazionale o comunitario.","Prosciutto cotto: alta qualità (High Quality), aroma dolce non acidulo, non «ricostituito».","Per DOP/IGP/«di montagna» valgono anche i rispettivi disciplinari."],
+ q:[QSALF],p:"pagg. 9 e 20-21"},
+{t:"Uova",k:["uova","uovo","uova fresche","uova pastorizzate","ovoprodotti"],c:"Uova",
+ sum:"Solo biologiche · categoria A · taglia L · produzione nazionale",
+ r:["Uova fresche di gallina, esclusivamente biologiche, categoria A, peso L, produzione nazionale.","Guscio integro e pulito; albume chiaro, limpido e gelatinoso; tuorlo ben centrato, senza macchie di sangue o odori.","Camera d'aria di altezza ≤ 4 mm e immobile; germe impercettibile.","Possono essere pastorizzate in guscio; per le ricette che le prevedono è ammessa l'uova pastorizzata liquida."],
+ q:["Uova: fornitura 100% biologica."],p:"pagg. 9 e 21"},
+
+/* ===== LATTE E FORMAGGI ===== */
+{t:"Mozzarella e formaggi a pasta filata freschi",k:["mozzarella","fior di latte","fiordilatte","mozzarella di bufala","bufala","pasta filata"],c:"Formaggi",
+ sum:"Solo latte fresco o pastorizzato · shelf life al ritiro ≥ 7 gg prima della scadenza",
+ r:["Stabilimenti nazionali o comunitari, formaggi di prima qualità e scelta.","Prodotti da solo latte fresco o pastorizzato; senza gusti anomali o inacidimento.","Shelf life minima alla consegna: 7 giorni prima della scadenza."],q:[QSALF],p:"pagg. 21-22"},
+{t:"Formaggi freschi/spalmabili (crescenza, stracchino, ricotta…)",k:["crescenza","stracchino","robiola","ricotta","formaggi freschi","spalmabile","formaggio fresco"],c:"Formaggi",
+ sum:"Shelf life residua ≥ 70% alla consegna",
+ r:["Pasta compatta e non eccessivamente molle, omogenea, senza occhiature o bolle d'aria.","Nessuna anomalia di fermentazione su aspetto, odore e sapore.","Devono arrivare in cucina/dispensa con shelf life residua pari al 70% rispetto alla scadenza."],q:[QSALF],p:"pag. 22"},
+{t:"Formaggi stagionati e a pasta filata stagionata",k:["formaggio","formaggi","caciocavallo","provolone","scamorza","caciotta","pecorino","taleggio","gorgonzola","emmenthal","asiago","montasio","italico","bel paese","stagionati","formaggio stagionato"],c:"Formaggi",
+ sum:"Stagionatura minima 40 gg (pasta filata stagionata)",
+ r:["A pasta filata stagionati: giusto punto di maturazione, senza acari, larve o muffe, minimo 40 giorni di stagionatura.","Elenco indicativo: mozzarella fior di latte e di bufala, ricotta vaccina o di pecora, stracchino, crescenza, robiola, scamorza, caciocavallo, provolone dolce/piccante, caciotta, italico, pecorino, erborinati, taleggio, gorgonzola, emmenthal, asiago, montasio, tipo bel paese.","Per DOP/IGP/«di montagna» valgono anche i disciplinari."],q:[QSALF],p:"pagg. 21-22"},
+{t:"Formaggio grattugiato",k:["grattugiato","parmigiano","parmigiano reggiano","grana","grana padano","pecorino romano","formaggio da grattugia"],c:"Formaggi",
+ sum:"Solo Parmigiano Reggiano, Grana Padano o Pecorino Romano",
+ r:["Per i formaggi grattugiati sui primi piatti sono ammessi esclusivamente: Parmigiano Reggiano, Grana Padano, Pecorino Romano."],q:[QSALF],p:"pag. 22"},
+{t:"Latte, burro, yogurt e budini",k:["latte","burro","yogurt","yogurt bio","budino","budini","latticini","panna"],c:"Latte e derivati",
+ sum:"Latte pastorizzato · yogurt 100% bio",
+ r:["Latte di alta qualità, intero o parzialmente scremato, pastorizzato.","Burro da pura crema freschissima di latte vaccino pastorizzato di 1ª qualità; senza rancido né alterazioni di colore. Tollerato per i prodotti da forno (no margarina né grassi idrogenati).","Yogurt da latte intero o parzialmente scremato con L. bulgaricus e S. thermophilus: intero o magro, alla frutta o naturale.","Budini stabilizzati con trattamento UHT, in contenitori sigillati, senza additivi non consentiti."],
+ q:["Yogurt: 100% biologico."],p:"pagg. 10 e 22"},
+
+/* ===== OLIO E CONDIMENTI ===== */
+{t:"Olio extravergine di oliva",k:["olio","olio evo","evo","olio extravergine","olio extra vergine","olio di oliva"],c:"Oli e condimenti",
+ sum:"100% olive raccolte e molite in Italia · ≥ 40% bio",
+ r:["Obbligatorio sia per le cotture sia per il condimento a crudo.","Ottenuto esclusivamente con processi meccanici o fisici; aroma intenso di oliva, senza difetti (morchia, rancido, muffa, metallico…).","A crudo: bottiglia in vetro scuro con tappo antirabbocco; monodose solo se imposto per legge o per esigenze tecniche motivate."],
+ q:["Olio EVO: almeno 40% da agricoltura biologica, su base trimestrale in peso."],p:"pagg. 10 e 13-14"},
+{t:"Olio per fritture",k:["olio per fritture","olio di girasole","girasole alto oleico","fritto","fritture"],c:"Oli e condimenti",
+ sum:"Girasole alto oleico (caso residuale: i menu non prevedono fritti)",
+ r:["Altri oli da semi solo se «monoseme» e con certificazione riconosciuta dalla Commissione europea sulla sostenibilità (no terreni ad alta biodiversità o elevate scorte di carbonio, art. 29 Dir. 2018/2001)."],p:"pagg. 10 e 14"},
+{t:"Pelati, polpa e passata di pomodoro",k:["pelati","polpa di pomodoro","passata","passata di pomodoro","pomodori pelati","polpa","salsa di pomodoro","sugo"],c:"Conserve",
+ sum:"100% pomodori italiani · ≥ 33% bio",
+ r:["Polpa: solo pomodori, succo di pomodoro, sale.","Passata: solo pomodori e sale.","Pelati: solo pomodori, acqua, sale."],
+ q:["Pelati, polpa e passata: almeno 33% di origine biologica."],p:"pagg. 10 e 22"},
+{t:"Aceto, sale, erbe aromatiche e salse",k:["aceto","aceto balsamico","aceto di vino","sale","sale marino","erbe aromatiche","aromi","maionese","senape","ketchup","tabasco","bernese","limone","succo di limone","prezzemolo","basilico","origano","condimenti","salsa"],c:"Oli e condimenti",
+ sum:"Sale marino senza additivi · aceto 6-12% · maionese senza conservanti",
+ r:["Erbe aromatiche fresche e secche (origano, alloro, prezzemolo, salvia, basilico, rosmarino, ecc.); limone fresco o succo di limone.","Sale marino integrale, grosso e fine, senza additivi e anti-agglomeranti.","Aceto di vino rosso o bianco, acidità 6-12% (tolleranza ± 3%); vietato addizionare acido acetico, altri acidi o coloranti; presso le mense anche aceto balsamico «tipo Modena».","Maionese solo con olio di semi di girasole, uova fresche pastorizzate e aromi naturali, senza conservanti (ammessi i correttori di acidità).","Altre salse ammesse: senape, ketchup, tabasco, bernese."],p:"pag. 14"},
+
+/* ===== CEREALI E DERIVATI ===== */
+{t:"Pane",k:["pane","rosetta","ciabatta","pane a fette","pane integrale"],c:"Pane e prodotti da forno",
+ sum:"Giornaliero · massimo 30 ore · solo farina, acqua, sale, lievito naturale",
+ r:["Produzione giornaliera; non prodotto da oltre 30 ore dall'immissione in consumo.","Impasto solo di farina, acqua, sale e lievito naturale; conforme alla L. 580/1967.","Alternanza di farine e ricette: grano 0, 1, 2, integrali, grano duro, cereali misti, farro, segale…","Tipologie: «rosetta», «ciabatta», «a fette», in pellicole microforate con data di produzione impressa.","Mollica asciutta, morbida, con alveatura regolare; crosta bruno-dorata uniforme, senza fessure.","Mai pane conservato a freddo e poi rigenerato/riscaldato."],
+ v:["Vietato il pane conservato con il freddo e poi rigenerato."],p:"pagg. 10-11"},
+{t:"Pangrattato",k:["pangrattato","pane grattugiato","grattugiato di pane"],c:"Pane e prodotti da forno",
+ sum:"Da pane secco · grana di semolino · busta chiusa",
+ r:["Ottenuto da macinazione di pane comune secco, fette biscottate, cracker o simili.","Setacciato fino a una grana corrispondente al semolino di grano duro.","Confezionato in busta chiusa che non alteri le caratteristiche organolettiche."],p:"pag. 11"},
+{t:"Prodotti da forno (fette biscottate, grissini, biscotti, merendine…)",k:["fette biscottate","grissini","crackers","cracker","biscotti","merendine","pasta sfoglia","panettone","pandoro","colomba","crostatine","pandorini","prodotti da forno","gluten free","senza glutine"],c:"Pane e prodotti da forno",
+ sum:"Monoporzione · farine alternate · senza additivi chimici",
+ r:["Confezioni monoporzione; farine alternate come per il pane.","Fette biscottate senza zucchero; ingredienti ammessi: oli vegetali monoseme, amido di frumento, malto, lievito, sale.","Biscotti secchi non farciti: ammessi oli monoseme, polveri lievitanti, sale, uova, frutta secca/oleosa, yogurt, amido, malto, glucosio, latte, zucchero.","Pasta sfoglia esente da additivi chimici (coloranti, conservanti).","Panettone, pandoro, colomba e merendine monoporzione per la colazione: privi di additivi.","Esenti da parassiti, larve, muffe; senza sapori o odori anomali."],
+ v:["Burro tollerato; vietate margarina e grassi idrogenati."],p:"pagg. 11-12"},
+{t:"Pasta secca di semola",k:["pasta","pasta secca","spaghetti","penne","rigatoni","fusilli","maccheroni","pasta di semola","pasta integrale","pasta in bianco","pasta corta","pasta lunga"],c:"Pasta e cereali",
+ sum:"Solo semola di grano duro · grani duri di coltivazione italiana",
+ r:["Esclusivamente semola di grano duro ricavata da grani duri di coltivazione italiana; non da frumento transgenico.","Per i primi «in bianco» o dietetici: pasta di semola integrale di grano duro (DPR 187/2001).","Omogenea, senza fratture, macchie, bottature o bolle d'aria; frattura vitrea; mai colorata artificialmente.","Tenuta di cottura: al dente e senza impaccamenti per almeno 45 minuti dalla preparazione.","Almeno per i pranzi, alternanza intragiornaliera tra pasta corta e pasta lunga, ove compatibile con le ricette."],p:"pagg. 12-13"},
+{t:"Pasta all'uovo, gnocchi e pasta ripiena",k:["pasta all uovo","lasagne","tagliatelle","gnocchi","gnocchi di patate","tortellini","ravioli","pasta ripiena"],c:"Pasta e cereali",
+ sum:"All'uovo: ≥ 200 g di uova/kg di semola · gnocchi: patate ≥ 70% · ripieno ≥ 25%",
+ r:["Pasta secca all'uovo (anche per lasagne): solo semola di grano duro con uova fresche intere di gallina, almeno 200 g di uova per kg di semola.","Gnocchi di patate: freschi o sottovuoto/atmosfera protettiva, senza additivi; solo patate (min. 70%), farina di grano, uova, acqua, sale, aromi naturali.","Pasta ripiena (tortellini, ravioli): priva di additivi (coloranti, conservanti, glutammato); ripieno ≥ 25% del peso."],p:"pag. 12"},
+{t:"Riso",k:["riso","arborio","carnaroli","roma","parboiled","vialone nano","risotto"],c:"Pasta e cereali",
+ sum:"Da sementi italiane · varietà indicate · umidità ≤ 14-15%",
+ r:["Varietà ammesse: superfino Arborio, Carnaroli o Roma, fine Ribe/S. Andrea, semifino Vialone nano; ammesso anche parboiled.","Sano, ben secco, umidità non superiore a 14-15%; privo di polveri, minerali e coloranti.","Tenuta alla cottura senza deformarsi per 15-20 minuti."],
+ q:["Riso, pasta e pane sono esclusi dalla quota 20% bio / 10% SQNPI su cereali."],p:"pag. 13"},
+{t:"Orzo, farro, avena, cous cous, bulgur",k:["orzo","farro","avena","cous cous","couscous","bulgur","cereali"],c:"Pasta e cereali",
+ sum:"Grani uniformi, integri e puliti",
+ r:["Senza semi estranei, muffe, larve, insetti o frammenti.","Si privilegiano i cereali integrali e ricchi di fibra."],q:[QORTO],p:"pag. 13"},
+{t:"Sfarinati (farine, semolino, polenta)",k:["farina","farine","semolino","polenta","farina di mais","farina 00","farina 0","farina di farro","sfarinati"],c:"Pasta e cereali",
+ sum:"Non alterati da umidità, riscaldamento, parassiti o muffe",
+ r:["Ammessi: semolino di grano duro, farina di frumento tipo 0 o 00, farina di farro, avena, grano saraceno, farina/semolino di riso, farina di mais bianca e gialla per polenta."],p:"pag. 13"},
+{t:"Legumi",k:["legumi","fagioli","cannellini","borlotti","lenticchie","ceci","piselli secchi","fave","cicerchie","legumi secchi"],c:"Legumi e proteine vegetali",
+ sum:"Secchi con max 1 anno dalla raccolta · alternare cannellini e borlotti",
+ r:["Tipologie ammesse: fagioli (alternando cannellini e borlotti), lenticchie, ceci, piselli, fave, cicerchie.","Puliti, di pezzatura omogenea, senza muffe, insetti, parassiti o corpi estranei.","Legumi secchi: al massimo 1 anno di conservazione dopo la raccolta."],q:[QORTO],p:"pagg. 9 e 13"},
+{t:"Soia, tofu, tempeh, seitan e prodotti plant-based",k:["soia","tofu","tempeh","seitan","proteine di soia","proteine vegetali","plant based","bevanda vegetale","yogurt vegetale","proteine testurizzate"],c:"Legumi e proteine vegetali",
+ sum:"Soia: solo da coltivazioni italiane biologiche, non OGM",
+ r:["Soia e derivati (tofu, tempeh, proteine testurizzate, bevande e yogurt vegetali): esclusivamente da coltivazioni italiane biologiche certificate non OGM, con tracciabilità di filiera corta.","Seitan: glutine di frumento da coltivazioni italiane, senza additivi di origine animale, certificato non OGM.","Per i secondi a base di proteine vegetali: prodotti ad alto contenuto proteico a base di soia o di glutine."],p:"pagg. 13 e 22"},
+
+/* ===== ORTOFRUTTA ===== */
+{t:"Arance",k:["arance","arancia","arance bionde","arance rosse","tarocchi","tarocco"],c:"Frutta",cm:"frutta",s:"arance",
+ sum:"Calibro minimo 11 · di stagione",r:["Calibro minimo 11; tollerato il verde per 1/5 del frutto solo per forniture precoci.","Anche fuori calendario solo a maggio e non più di 1 volta a settimana (arance, mele, pere)."],p:"pagg. 14 e 17"},
+{t:"Mandarini, clementine, mandaranci",k:["mandarini","mandarino","clementine","clementina","mandaranci","mandarancio"],c:"Frutta",cm:"frutta",s:"mandarini",
+ sum:"Calibri 4-9 · di stagione",r:["Calibri compresi tra 4 e 9; verde tollerato a inizio stagione per max 1/3 del frutto."],p:"pag. 14"},
+{t:"Mele",k:["mele","mela","golden","stark"],c:"Frutta",cm:"frutta",s:"mele",
+ sum:"Calibro ≥ 65 · preferite Golden e Stark",r:["Preferenza per varietà gialla tipo Golden e rossa tipo Stark; calibro maggiore o uguale a 65.","Pieno sviluppo vegetativo, colorazione tipica della cultivar, polpa ben distribuita.","Anche fuori calendario solo a maggio e non più di 1 volta a settimana."],p:"pagg. 14 e 17"},
+{t:"Pere",k:["pere","pera"],c:"Frutta",cm:"frutta",s:"pere",
+ sum:"Calibro minimo 55",r:["Calibro minimo 55; per il resto valgono i requisiti delle mele.","Anche fuori calendario solo a maggio e non più di 1 volta a settimana."],p:"pagg. 14 e 17"},
+{t:"Pesche e nettarine",k:["pesche","pesca","nettarine","noci pesche","percoche","tabacchiere"],c:"Frutta",cm:"frutta",s:"pesche",
+ sum:"Calibro ≥ 51 · alternare le varietà",r:["Alternare varietà (pasta gialla, pasta bianca, percoche, noci-pesche, tabacchiere…); calibro almeno 51, salvo conformazioni varietali diverse."],p:"pag. 15"},
+{t:"Albicocche",k:["albicocche","albicocca"],c:"Frutta",cm:"frutta",s:"albicocche",
+ sum:"Diametro ≥ 27 mm · nocciolo staccato",r:["Nocciolo ben distaccato dalla polpa, polpa compatta, colore tipico della varietà."],p:"pag. 15"},
+{t:"Prugne e susine",k:["prugne","prugna","susine","susina"],c:"Frutta",cm:"frutta",s:"prugne",
+ sum:"Polpa morbida ma non molle",r:["Prugne: ovali, cultivar europee. Susine: tonde, varietà cino-giapponesi.","Senza tagli e ammaccature; colorazione tipica."],p:"pag. 15"},
+{t:"Uva",k:["uva","uva da tavola"],c:"Frutta",cm:"frutta",s:"uva",
+ sum:"Da tavola · alternare bianca e rossa",r:["Perfettamente matura, senza muffe; acini integri e ben formati."],p:"pag. 15"},
+{t:"Kiwi",k:["kiwi"],c:"Frutta",cm:"frutta",s:"kiwi",
+ sum:"Peso minimo 65 g",r:["Frutti perfettamente sviluppati, polpa soda né troppo dura né troppo molle."],p:"pag. 15"},
+{t:"Meloni e angurie",k:["meloni","melone","angurie","anguria","cocomero"],c:"Frutta",cm:"frutta",s:"meloni",s2:"angurie",
+ sum:"Meloni ≥ 350 g · angurie ≥ 1,5 kg",r:["Piena maturazione con accenno di distacco del picciolo; colori tipici."],p:"pag. 15"},
+{t:"Banane",k:["banane","banana"],c:"Frutta",cm:"frutta",
+ sum:"Biologiche ed equosolidali · peso minimo 100 g",r:["Sempre da agricoltura equa e solidale e biologica (schema riconosciuto: es. FLO-Cert, WFTO o equivalenti).","Colore giallo con sole punte verdi; polpa soda, senza marciumi o parassiti.","Il documento non include le banane nel calendario stagionale."],q:["Banane e prodotti esotici: biologici e/o da commercio equo e solidale."],p:"pagg. 10 e 15"},
+{t:"Cachi",k:["cachi","caco","kaki"],c:"Frutta",cm:"frutta",s:"cachi",
+ sum:"Non più di 3 giorni in mensa prima della distribuzione",r:["Buccia liscia, lucida e intatta; consistenza solida o morbida ma non cedevole.","Frutti ben maturi."],p:"pag. 15"},
+{t:"Fragole",k:["fragole","fragola"],c:"Frutta",cm:"frutta",s:"fragole",
+ sum:"Senza residui terrosi",r:["Vietati frutti con residui terrosi; ammessa la punta lievemente bianca al vertice."],p:"pag. 15"},
+{t:"Ciliegie e amarene",k:["ciliegie","ciliegia","amarene","amarena"],c:"Frutta",cm:"frutta",s:"ciliegie",
+ sum:"Diametro ≥ 17 mm",r:["Buona maturazione, colore tipico della cultivar, solo leggere abrasioni superficiali."],p:"pag. 15"},
+{t:"Verdure surgelate",k:["surgelati","surgelato","verdure surgelate","piselli","fagiolini","bieta","spinaci","spinaci surgelati","surgelata"],c:"Ortaggi",
+ sum:"Ammessi solo piselli, fagiolini, bieta, spinaci",
+ r:["Unici ortaggi surgelati ammessi: piselli «finissimi», fagiolini «fini», bieta e spinaci (spinaci «bio» a pag. 15).","Confezioni originali chiuse, a prova di manomissione, con le indicazioni di legge (denominazione + «surgelato», data, TMC, lotto, temperature di conservazione, avvertenza di non ricongelare).","Brillanti, consistenti, mondate e tagliate; pezzi non impaccati; senza eccesso di ghiaccio; non legnose né spappolate.","Calo peso massimo tollerato: 23%."],
+ v:["Tutte le altre verdure surgelate non sono ammesse."],q:[QORTO],p:"pagg. 9 e 15-16"},
+{t:"Verdura e ortaggi freschi",k:["verdura","verdure","ortaggi","ortaggio","ortofrutta","insalata"],c:"Ortaggi",cm:"frutta",generic:true,
+ sum:"Categoria extra · di stagione · mai quinta gamma",
+ r:["Categoria extra, di recente raccolta, a maturazione fisiologica e commerciale; asciutta, senza terrosità, pezzatura uniforme.","Interi, sani, senza lesioni né marciumi, resistenti al tatto; senza tracce di appassimento; gli ortaggi a bulbo non devono essere germogliati.","Prodotti secondo calendario di stagionalità; ortofrutta mai di quinta gamma."],p:"pagg. 9 e 15"},
+{t:"Acqua e altri generi",k:["acqua","acqua microfiltrata","acqua oligominerale","confettura","marmellata","brodo","preparato per brodo","dado","colazione"],c:"Altri generi",
+ sum:"Acqua di rete o microfiltrata (D.Lgs. 31/2001)",
+ r:["Acqua di rete o microfiltrata conforme al D.Lgs. 31/2001; se non possibile (per cause non imputabili alla Ditta): oligominerale naturale o effervescente naturale in bottiglie da 0,5 L a testa, senza aggravio per l'A.D.","Colazione: confettura di frutta «extra» (min. 45% di polpa), senza edulcoranti, in monoporzione.","Preparato per brodo a base di estratti vegetali e lieviti, senza glutammato monosodico e senza estratti di origine animale."],p:"pagg. 10 e 23"}
+];
+
+/* ---------- Ricerca ---------- */
+function scoreCard(c,qn,qw){
+  let best=0;
+  for(const kRaw of c.k.concat([c.t])){
+    const kn=norm(kRaw); if(!kn) continue;
+    const kw=kn.split(" ");
+    let s=0;
+    if(kn===qn) s=4;
+    else if(qn.length>=3&&kn.includes(qn)&&qw.every(w=>kw.some(x=>x.startsWith(w)||wmatch(w,x)))) s=3;
+    else if(qw.every(w=>kw.some(x=>wmatch(w,x)))) s=3;
+    else if(kn.length>=4&&(" "+qn+" ").includes(" "+kn+" ")) s=2;
+    if(s>best) best=s;
+  }
+  return best;
+}
+function search(q){
+  const qn=norm(q); if(qn.length<2) return [];
+  const qw=qn.split(" ");
+  const out=[];
+  for(const c of D){const s=scoreCard(c,qn,qw);if(s>0) out.push([s,c]);}
+  out.sort((a,b)=>b[0]-a[0]);
+  let cards=out.map(x=>x[1]);
+  /* ortaggio/frutto presente solo nel calendario → scheda generica */
+  if(!cards.length||cards.every(c=>!c.s&&!c.generic&&c.c!=="Ortaggi"&&c.c!=="Frutta")){
+    const sea=seasonOf(q);
+    if(sea&&!cards.some(c=>c.c==="Frutta"||c.c==="Ortaggi")){
+      const g=D.find(x=>x.generic);
+      cards.unshift(Object.assign({},g,{t:q.trim().charAt(0).toUpperCase()+q.trim().slice(1),dyn:q}));
+    }
+  }
+  return cards;
+}
+
+/* ---------- Rendering ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function ul(a){return a&&a.length?"<ul>"+a.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"";}
+
+function monthsBlock(key,key2){
+  let a=seasonOf(key);
+  if(key2){const b=seasonOf(key2);if(b) a=a?a.map((v,i)=>v||b[i]):b;}
+  if(!a) return "";
+  const now=new Date().getMonth();
+  const html=MESI.map((m,i)=>`<div class="m${a[i]?" on":""}${i===now?" now":""}">${m}</div>`).join("");
+  const nowTxt=a[now]?`Ora (${MESI_ESTESI[now]}) è di stagione.`:`Ora (${MESI_ESTESI[now]}) non è nel calendario di stagionalità${now===4?"":"; fuori stagione ammesso solo a maggio"}.`;
+  return `<h3>Calendario di stagionalità</h3><div class="months">${html}</div><div class="note">${nowTxt} Il mese corrente è cerchiato.</div>`;
+}
+
+function card(c){
+  const com=c.cm?COMUNI[c.cm]:null;
+  const reqs=(c.r||[]).concat(com&&com.r?com.r:[]);
+  const vet=(c.v||[]).concat(com&&com.v?com.v:[]);
+  const quo=(c.q||[]).concat(com&&com.q?com.q:[]);
+  const uniq=a=>a.filter((x,i)=>a.indexOf(x)===i);
+  const pages=c.p&&com&&com.p&&c.p!==com.p?c.p+" · "+com.p:(c.p||"");
+  let season="";
+  if(c.cm==="frutta"&&(c.s||c.dyn)) season=monthsBlock(c.dyn||c.s,c.s2);
+  return `<article class="card">
+    <span class="cat">${esc(c.c)}</span>
+    <h2>${esc(c.t)}</h2>
+    <div class="sum">${esc(c.sum)}</div>
+    ${reqs.length?"<h3>Caratteristiche richieste</h3>"+ul(uniq(reqs)):""}
+    ${season}
+    ${vet.length?`<div class="div"><h3>Divieti ed esclusioni</h3>${ul(uniq(vet))}</div>`:""}
+    ${quo.length?`<div class="quota"><h3>Quote «qualificanti»</h3>${ul(uniq(quo))}</div>`:""}
+    <div class="pg">Allegato II, ${esc(pages)}</div>
+  </article>`;
+}
+
+function go(q){
+  const out=$("#out");
+  const t=q.trim();
+  if(!t){home();return;}
+  const res=search(t);
+  if(!res.length){
+    out.innerHTML=`<p class="empty">Nessun risultato per «${esc(t)}». Prova con un termine più generico (es. «pesce», «carne», «formaggio», «pasta», «frutta») oppure sfoglia l'elenco sotto.</p>`+catalog();
+    bindCatalog();return;
+  }
+  out.innerHTML=res.map(card).join("");
+}
+
+function catalog(){
+  const g={};
+  D.forEach(c=>{(g[c.c]=g[c.c]||[]).push(c.t);});
+  return `<div class="cats">`+Object.keys(g).map(k=>`<h3>${esc(k)}</h3><div class="chips">`+g[k].map(n=>`<button type="button" class="chip" data-q="${esc(n)}">${esc(n)}</button>`).join("")+`</div>`).join("")+`</div>`;
+}
+function bindCatalog(){
+  document.querySelectorAll("#out .chip").forEach(b=>b.addEventListener("click",()=>{$("#q").value=b.dataset.q;go(b.dataset.q);window.scrollTo({top:0,behavior:"smooth"});}));
+}
+function home(){
+  $("#out").innerHTML=`<p class="empty">Digita un alimento oppure scegli dall'elenco.</p>`+catalog();
+  bindCatalog();
+}
+
+/* ---------- Avvio ---------- */
+(function init(){
+  const names=new Set();
+  D.forEach(c=>{names.add(c.t);c.k.forEach(k=>{if(k.length>3)names.add(k);});});
+  $("#dl").innerHTML=[...names].sort((a,b)=>a.localeCompare(b,"it")).map(n=>`<option value="${esc(n)}">`).join("");
+  $("#chips").innerHTML=["Merluzzo","Mele","Mozzarella","Pasta","Uova","Pollo","Olio extravergine","Zucchine"].map(n=>`<button type="button" class="chip" data-q="${n}">${n}</button>`).join("");
+  document.querySelectorAll("#chips .chip").forEach(b=>b.addEventListener("click",()=>{$("#q").value=b.dataset.q;go(b.dataset.q);}));
+  $("#f").addEventListener("submit",e=>{e.preventDefault();go($("#q").value);});
+  $("#q").addEventListener("change",()=>{if($("#q").value.trim())go($("#q").value);});
+  home();
+})();
+</script>
+</body>
+</html>
